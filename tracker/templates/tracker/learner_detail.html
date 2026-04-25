@@ -1,0 +1,70 @@
+{% extends 'tracker/base.html' %}
+{% block title %}{{ learner.name }} – Jan Vigyan{% endblock %}
+{% block content %}
+<div style="margin-bottom:1rem"><a href="{% url 'admin_dashboard' %}" style="color:var(--muted);font-size:0.88rem;">← Back to Dashboard</a></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;">
+  <div>
+    <h1 style="font-family:var(--font-head);font-size:1.8rem;font-weight:800;">{{ learner.name }}</h1>
+    <p style="color:var(--muted);">{{ learner.email }} · {{ learner.city }}, {{ learner.state }}</p>
+  </div>
+  <div style="display:flex;gap:0.5rem;">
+    <span class="badge badge-blue">{{ learner.get_background_display }}</span>
+    <span class="badge {% if learner.status == 'active' %}badge-green{% elif learner.status == 'at_risk' %}badge-gold{% else %}badge-gray{% endif %}">{{ learner.get_status_display }}</span>
+    {% if learner.payment_done %}<span class="badge badge-green">Paid ✓</span>{% else %}<span class="badge badge-red">Payment Pending</span>{% endif %}
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-label">Progress</div><div class="stat-value red">{{ learner.progress_percent }}%</div></div>
+  <div class="stat-card"><div class="stat-label">Submissions</div><div class="stat-value">{{ learner.assignments_submitted }}</div></div>
+  <div class="stat-card"><div class="stat-label">Social Posts</div><div class="stat-value gold">{{ learner.social_posts_count }}</div></div>
+  <div class="stat-card"><div class="stat-label">Enrolled</div><div class="stat-value" style="font-size:1.2rem;">{{ learner.enrolled_date|date:"d M Y" }}</div></div>
+</div>
+
+<div class="card" style="margin-bottom:1.5rem;">
+  <div style="font-family:var(--font-head);font-weight:700;margin-bottom:1rem;">Update Status</div>
+  <form method="post" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;">
+    {% csrf_token %}
+    <div class="form-group" style="margin:0"><label>Status</label>
+      <select name="status">
+        <option value="active" {% if learner.status == 'active' %}selected{% endif %}>Active</option>
+        <option value="at_risk" {% if learner.status == 'at_risk' %}selected{% endif %}>At Risk</option>
+        <option value="completed" {% if learner.status == 'completed' %}selected{% endif %}>Completed</option>
+        <option value="dropped" {% if learner.status == 'dropped' %}selected{% endif %}>Dropped</option>
+      </select></div>
+    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.1rem;">
+      <input type="checkbox" name="payment_done" id="pd" {% if learner.payment_done %}checked{% endif %} style="width:auto">
+      <label for="pd" style="margin:0">Payment Done</label>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">Update</button>
+  </form>
+</div>
+
+<div class="grid-2">
+  <div>
+    <div style="font-family:var(--font-head);font-weight:700;margin-bottom:1rem;">Module Completions</div>
+    {% for c in completions %}
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.75rem 1rem;background:var(--white);border:1px solid var(--border);border-radius:8px;margin-bottom:0.5rem;font-size:0.88rem;">
+      <div>
+        <div style="font-weight:500;">{{ c.module.title }}</div>
+        <div style="color:var(--muted);font-size:0.78rem;">Week {{ c.module.week_number }}</div>
+      </div>
+      {% if c.completed %}<span class="badge badge-green">✓ Done</span>{% else %}<span class="badge badge-gray">Pending</span>{% endif %}
+    </div>
+    {% empty %}<p style="color:var(--muted);font-size:0.88rem;">No module activity yet.</p>{% endfor %}
+  </div>
+  <div>
+    <div style="font-family:var(--font-head);font-weight:700;margin-bottom:1rem;">Social Posts</div>
+    {% for p in posts %}
+    <div style="padding:0.75rem 1rem;background:var(--white);border:1px solid var(--border);border-radius:8px;margin-bottom:0.5rem;font-size:0.88rem;">
+      <div style="display:flex;justify-content:space-between;">
+        <span class="badge badge-blue">{{ p.get_platform_display }}</span>
+        <a href="{{ p.post_url }}" target="_blank" style="color:var(--red);font-size:0.8rem;">View ↗</a>
+      </div>
+      <div style="font-weight:500;margin-top:0.4rem;">{{ p.topic }}</div>
+      <div style="color:var(--muted);font-size:0.78rem;">{{ p.views }} views · {{ p.likes }} likes</div>
+    </div>
+    {% empty %}<p style="color:var(--muted);font-size:0.88rem;">No posts yet.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

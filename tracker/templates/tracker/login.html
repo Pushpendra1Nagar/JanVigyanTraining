@@ -1,0 +1,74 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Login – Jan Vigyan{% endblock %}
+{% block extra_style %}
+.main { padding: 0; max-width: none; }
+.login-wrap { width: 100%; min-height: 100vh; display: flex; }
+.login-left {
+  flex: 1;
+  background: var(--navy);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 4rem;
+  position: relative;
+  overflow: hidden;
+}
+.login-left::before {
+  content: '';
+  position: absolute;
+  top: -100px; right: -100px;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(217,79,60,0.3) 0%, transparent 70%);
+  pointer-events: none;
+}
+.login-logo { font-family: var(--font-head); font-weight: 800; font-size: 2.5rem; color: white; line-height: 1.1; margin-bottom: 1.5rem; }
+.login-logo span { color: var(--red); }
+.login-tagline { color: rgba(255,255,255,0.55); font-size: 1rem; max-width: 340px; line-height: 1.7; margin-bottom: 2rem; }
+.login-stats { display: flex; gap: 2rem; }
+.login-stat .num { font-family: var(--font-head); font-size: 1.6rem; font-weight: 800; color: var(--gold); }
+.login-stat .lbl { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 2px; }
+.login-right {
+  width: 440px;
+  background: var(--cream);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4rem 3rem;
+}
+.login-right h2 { font-family: var(--font-head); font-size: 1.6rem; font-weight: 800; margin-bottom: 0.5rem; }
+.login-right p { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
+@media (max-width: 768px) { .login-left { display: none; } .login-right { width: 100%; } }
+{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <div class="login-left">
+    <div class="login-logo">Jan Vigyan<br><span>Digital Creator</span><br>Program</div>
+    <div class="login-tagline">A hands-on digital training course for activists, citizen journalists, students and freelancers. Organised by AIPSN.</div>
+    <div class="login-stats">
+      <div class="login-stat"><div class="num">9</div><div class="lbl">Weeks</div></div>
+      <div class="login-stat"><div class="num">100%</div><div class="lbl">Online</div></div>
+    </div>
+  </div>
+  <div class="login-right">
+    <h2>Welcome back</h2>
+    <p>Sign in to your learning portal</p>
+    {% if form.errors %}
+    <div class="alert alert-error">Invalid username or password. Please try again.</div>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" placeholder="Enter your username" autofocus>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter your password">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.75rem;">Sign In →</button>
+    </form>
+    <p style="margin-top:1.5rem;font-size:0.8rem;color:var(--muted);text-align:center;">Contact your coordinator if you need access</p>
+  </div>
+</div>
+{% endblock %}

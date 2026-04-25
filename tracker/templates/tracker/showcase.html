@@ -1,0 +1,22 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Showcase – Jan Vigyan{% endblock %}
+{% block content %}
+<div class="page-header"><h1>🌟 Content Showcase</h1><p>Best work created by program participants</p></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem;">
+{% for p in posts %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem;">
+    <span class="badge {% if p.platform == 'youtube' %}badge-red{% elif p.platform == 'instagram' %}badge-gold{% else %}badge-blue{% endif %}">{{ p.get_platform_display }}</span>
+    <a href="{{ p.post_url }}" target="_blank" class="btn btn-outline btn-sm">View ↗</a>
+  </div>
+  <div style="font-weight:600;margin-bottom:0.25rem;">{{ p.topic }}</div>
+  <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.75rem;">by {{ p.learner.name }} · {{ p.posted_date }}</div>
+  <div style="display:flex;gap:1.5rem;font-size:0.85rem;">
+    <span>👁 {{ p.views }}</span><span>❤️ {{ p.likes }}</span>
+  </div>
+</div>
+{% empty %}
+<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">No posts in showcase yet.</div>
+{% endfor %}
+</div>
+{% endblock %}

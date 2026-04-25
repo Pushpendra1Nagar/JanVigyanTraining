@@ -1,0 +1,24 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Ask a Question – Jan Vigyan{% endblock %}
+{% block content %}
+<div style="margin-bottom:1rem"><a href="{% url 'forum' %}" style="color:var(--muted);font-size:0.88rem;">← Back to Forum</a></div>
+<div class="page-header"><h1>Ask a Question</h1><p>Choose a week to tag your question, or leave as general</p></div>
+<div class="card" style="max-width:680px;">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group"><label>Related Week (optional)</label>
+      <select name="module">
+        <option value="">General / Any time</option>
+        {% for m in modules %}<option value="{{ m.pk }}">Week {{ m.week_number }}: {{ m.title }}</option>{% endfor %}
+      </select></div>
+    <div class="form-group"><label>Question Title *</label>
+      <input name="title" required placeholder="Write a clear, short title for your question…"></div>
+    <div class="form-group"><label>Details *</label>
+      <textarea name="body" required placeholder="Describe your question in detail. The more context you give, the better the answer!" style="min-height:150px;"></textarea></div>
+    <div style="display:flex;gap:0.75rem;">
+      <button type="submit" class="btn btn-primary">Post Question →</button>
+      <a href="{% url 'forum' %}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

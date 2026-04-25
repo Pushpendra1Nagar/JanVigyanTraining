@@ -1,0 +1,117 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Admin Dashboard – Jan Vigyan{% endblock %}
+{% block extra_style %}
+.top-bar { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+.city-bar { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; font-size: 0.85rem; }
+.city-bar-fill { height: 8px; background: var(--red); border-radius: 999px; min-width: 4px; }
+.city-name { min-width: 100px; font-weight: 500; }
+.city-count { color: var(--muted); font-size: 0.8rem; }
+.learner-status { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.status-active { background: #4CAF50; }
+.status-at_risk { background: var(--gold); }
+.status-completed { background: #2196F3; }
+.status-dropped { background: #9E9E9E; }
+.mod-progress-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem; font-size: 0.85rem; }
+.mod-name { min-width: 180px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mod-bar-wrap { flex: 1; height: 6px; background: var(--red-light); border-radius: 999px; overflow: hidden; }
+.mod-bar-fill { height: 100%; background: var(--red); border-radius: 999px; }
+.mod-count { min-width: 40px; text-align: right; color: var(--muted); }
+.search-row { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
+.search-row input { flex: 1; }
+{% endblock %}
+{% block content %}
+<div class="top-bar">
+  <div class="page-header" style="margin:0">
+    <h1>Admin Dashboard</h1>
+    <p>Jan Vigyan Digital Creator Program – AIPSN</p>
+  </div>
+  <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+    <a href="{% url 'add_learner' %}" class="btn btn-primary">+ Add Learner</a>
+    <a href="{% url 'manage_modules' %}" class="btn btn-outline">Manage Modules</a>
+    <a href="{% url 'showcase' %}" class="btn btn-outline">🌟 Showcase</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-label">Total Enrolled</div><div class="stat-value">{{ total }}</div></div>
+  <div class="stat-card"><div class="stat-label">Active Learners</div><div class="stat-value green">{{ active }}</div></div>
+  <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value" style="color:#2196F3">{{ completed }}</div></div>
+  <div class="stat-card"><div class="stat-label">Dropped</div><div class="stat-value" style="color:var(--muted)">{{ dropped }}</div></div>
+  <div class="stat-card"><div class="stat-label">Fee Paid</div><div class="stat-value gold">{{ paid }}</div></div>
+  <div class="stat-card"><div class="stat-label">Avg Progress</div><div class="stat-value red">{{ avg_progress }}%</div></div>
+  <div class="stat-card"><div class="stat-label">Social Posts</div><div class="stat-value">{{ total_posts }}</div></div>
+</div>
+
+<div class="grid-2" style="margin-bottom:2rem;">
+  <div class="card">
+    <div class="section-title">City Participation</div>
+    {% for c in by_city %}
+    <div class="city-bar">
+      <span class="city-name">{{ c.city }}</span>
+      <div class="city-bar-fill" style="width:{{ c.count|floatformat:0 }}0px"></div>
+      <span class="city-count">{{ c.count }}</span>
+    </div>
+    {% empty %}<p style="color:var(--muted);font-size:0.88rem;">No data yet</p>{% endfor %}
+  </div>
+  <div class="card">
+    <div class="section-title">Module Completion</div>
+    {% for m in modules %}
+    <div class="mod-progress-row">
+      <span class="mod-name">Wk{{ m.week_number }}: {{ m.title }}</span>
+      <div class="mod-bar-wrap">
+        <div class="mod-bar-fill" style="width:{% if total %}{{ m.completions|floatformat:0 }}%{% else %}0%{% endif %}"></div>
+      </div>
+      <span class="mod-count">{{ m.completions }}</span>
+    </div>
+    {% empty %}<p style="color:var(--muted);font-size:0.88rem;">No modules yet</p>{% endfor %}
+  </div>
+</div>
+
+<div class="section-title">All Learners</div>
+<div class="card" style="padding:0;overflow:hidden;">
+  <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border);">
+    <input type="text" id="search" placeholder="Search by name, city, email…" style="max-width:360px;">
+  </div>
+  <div class="table-wrap">
+    <table id="learner-table">
+      <thead>
+        <tr>
+          <th>Name</th><th>City</th><th>Background</th><th>Progress</th>
+          <th>Payment</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in learners %}
+        <tr class="learner-row" data-search="{{ l.name|lower }} {{ l.city|lower }} {{ l.email|lower }}">
+          <td>
+            <div style="font-weight:500;">{{ l.name }}</div>
+            <div style="font-size:0.78rem;color:var(--muted);">{{ l.email }}</div>
+          </td>
+          <td>{{ l.city }}<br><span style="font-size:0.78rem;color:var(--muted);">{{ l.state }}</span></td>
+          <td><span class="badge badge-blue">{{ l.get_background_display }}</span></td>
+          <td style="min-width:120px">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="progress-bar-wrap" style="flex:1"><div class="progress-bar-fill" style="width:{{ l.progress_percent }}%"></div></div>
+              <span style="font-size:0.78rem;color:var(--muted)">{{ l.progress_percent }}%</span>
+            </div>
+          </td>
+          <td>{% if l.payment_done %}<span class="badge badge-green">Paid</span>{% else %}<span class="badge badge-red">Pending</span>{% endif %}</td>
+          <td><span class="badge {% if l.status == 'active' %}badge-green{% elif l.status == 'at_risk' %}badge-gold{% elif l.status == 'completed' %}badge-blue{% else %}badge-gray{% endif %}">{{ l.get_status_display }}</span></td>
+          <td><a href="{% url 'learner_detail' l.pk %}" class="btn btn-outline btn-sm">View →</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem;">No learners enrolled yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<script>
+document.getElementById('search').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('.learner-row').forEach(r => {
+    r.style.display = r.dataset.search.includes(q) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}

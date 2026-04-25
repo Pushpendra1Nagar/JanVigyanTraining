@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Jan Vigyan Digital Creator{% endblock %}</title>
+{% load static %}
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red:#D94F3C; --red-dark:#B03328; --red-light:#F2EAE8;
+  --navy:#1A1F2E; --navy-mid:#2C3347;
+  --gold:#E8A020; --cream:#FAF7F2; --muted:#7A7F8E;
+  --border:#E2DDD6; --white:#FFFFFF;
+  --green:#2E7D32; --blue:#1565C0;
+  --font-head:'Syne',sans-serif; --font-body:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-body);background:var(--cream);color:var(--navy);min-height:100vh;}
+a{color:inherit;text-decoration:none;}
+.nav{background:var(--navy);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;}
+.nav-brand{font-family:var(--font-head);font-weight:800;font-size:1.1rem;color:var(--white);display:flex;align-items:center;gap:10px;}
+.nav-brand span{color:var(--red);}
+.nav-dot{width:8px;height:8px;background:var(--gold);border-radius:50%;display:inline-block;}
+.nav-links{display:flex;align-items:center;gap:0.25rem;}
+.nav-links a{color:rgba(255,255,255,0.65);font-size:0.85rem;padding:0.4rem 0.85rem;border-radius:6px;transition:all 0.2s;}
+.nav-links a:hover,.nav-links a.active{color:var(--white);background:rgba(255,255,255,0.08);}
+.nav-links a.nav-cta{background:var(--red);color:white;font-weight:500;}
+.nav-links a.nav-cta:hover{background:var(--red-dark);}
+.main{padding:2rem;max-width:1200px;margin:0 auto;}
+.page-header{margin-bottom:2rem;}
+.page-header h1{font-family:var(--font-head);font-size:2rem;font-weight:800;}
+.page-header p{color:var(--muted);margin-top:0.4rem;font-size:0.95rem;}
+.card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.5rem;}
+.section-title{font-family:var(--font-head);font-size:1rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:8px;}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border);display:block;}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;padding:3px 10px;border-radius:999px;}
+.badge-red{background:#FDECEA;color:var(--red);}
+.badge-gold{background:#FDF3E0;color:#B07810;}
+.badge-green{background:#E8F5E9;color:var(--green);}
+.badge-blue{background:#E3F2FD;color:var(--blue);}
+.badge-gray{background:#F5F5F5;color:#555;}
+.badge-purple{background:#F3E5F5;color:#6A1B9A;}
+.btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:0.88rem;font-weight:500;padding:0.55rem 1.2rem;border-radius:8px;cursor:pointer;border:none;transition:all 0.2s;}
+.btn-primary{background:var(--red);color:white;}
+.btn-primary:hover{background:var(--red-dark);transform:translateY(-1px);}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--navy);}
+.btn-outline:hover{border-color:var(--navy);background:var(--cream);}
+.btn-green{background:#2E7D32;color:white;}
+.btn-green:hover{background:#1B5E20;}
+.btn-sm{padding:0.35rem 0.85rem;font-size:0.8rem;}
+.progress-bar-wrap{height:8px;background:var(--red-light);border-radius:999px;overflow:hidden;}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:999px;transition:width 0.6s ease;}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:2rem;}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.25rem;}
+.stat-label{font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);font-weight:600;margin-bottom:0.5rem;}
+.stat-value{font-family:var(--font-head);font-size:2rem;font-weight:800;}
+.stat-value.red{color:var(--red);}
+.stat-value.gold{color:var(--gold);}
+.stat-value.green{color:var(--green);}
+.stat-value.blue{color:var(--blue);}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:0.88rem;}
+th{text-align:left;padding:0.75rem 1rem;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);border-bottom:1px solid var(--border);font-weight:600;}
+td{padding:0.85rem 1rem;border-bottom:1px solid #F5F0EA;vertical-align:middle;}
+tr:hover td{background:var(--cream);}
+.form-group{margin-bottom:1.25rem;}
+label{display:block;font-size:0.82rem;font-weight:500;margin-bottom:0.4rem;color:var(--navy-mid);}
+input,select,textarea{width:100%;padding:0.6rem 0.9rem;border:1.5px solid var(--border);border-radius:8px;font-family:var(--font-body);font-size:0.9rem;background:var(--white);color:var(--navy);transition:border-color 0.2s;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);}
+textarea{resize:vertical;min-height:100px;}
+.alert{padding:0.85rem 1.2rem;border-radius:10px;margin-bottom:1.25rem;font-size:0.9rem;}
+.alert-error,.alert-danger{background:#FDECEA;color:var(--red);border:1px solid #F5C6C2;}
+.alert-success{background:#E8F5E9;color:var(--green);border:1px solid #C8E6C9;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5rem;}
+@media(max-width:768px){.grid-2,.grid-3{grid-template-columns:1fr;}.main{padding:1rem;}.nav-links a{padding:0.4rem 0.5rem;font-size:0.78rem;}}
+</style>
+<style>{% block extra_style %}{% endblock %}</style>
+</head>
+<body>
+{% if user.is_authenticated %}
+<nav class="nav">
+  <div class="nav-brand"><div class="nav-dot"></div>Jan Vigyan <span>Digital Creator</span></div>
+  <div class="nav-links">
+    {% if user.is_staff %}
+      <a href="{% url 'admin_dashboard' %}" {% if request.resolver_match.url_name == 'admin_dashboard' %}class="active"{% endif %}>Dashboard</a>
+      <a href="{% url 'admin_attendance' %}" {% if request.resolver_match.url_name == 'admin_attendance' %}class="active"{% endif %}>Attendance</a>
+      <a href="{% url 'admin_homework' %}" {% if request.resolver_match.url_name == 'admin_homework' %}class="active"{% endif %}>Homework</a>
+      <a href="{% url 'forum' %}" {% if request.resolver_match.url_name == 'forum' %}class="active"{% endif %}>Forum</a>
+      <a href="{% url 'manage_modules' %}" {% if request.resolver_match.url_name == 'manage_modules' %}class="active"{% endif %}>Modules</a>
+      <a href="{% url 'add_learner' %}" {% if request.resolver_match.url_name == 'add_learner' %}class="active"{% endif %}>Add Learner</a>
+    {% else %}
+      <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active"{% endif %}>Home</a>
+      <a href="{% url 'attendance' %}" {% if request.resolver_match.url_name == 'attendance' %}class="active"{% endif %}>Attendance</a>
+      <a href="{% url 'homework' %}" {% if request.resolver_match.url_name == 'homework' %}class="active"{% endif %}>Homework</a>
+      <a href="{% url 'forum' %}" {% if request.resolver_match.url_name == 'forum' %}class="active"{% endif %}>Forum</a>
+      <a href="{% url 'my_posts' %}" {% if request.resolver_match.url_name == 'my_posts' %}class="active"{% endif %}>My Posts</a>
+    {% endif %}
+    <a href="{% url 'logout' %}" class="nav-cta">Logout</a>
+  </div>
+</nav>
+{% endif %}
+<div class="main">
+{% if messages %}
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+{% block content %}{% endblock %}
+</div>
+</body>
+</html>

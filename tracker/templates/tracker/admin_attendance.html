@@ -1,0 +1,187 @@
+{% extends 'tracker/base.html' %}
+{% load dict_extras %}
+
+{% block title %}Manage Attendance – Jan Vigyan{% endblock %}
+
+{% block extra_style %}
+.att-grid { overflow-x: auto; margin-top: 1rem; }
+.att-table th, .att-table td { padding: 0.6rem 0.75rem; white-space: nowrap; }
+.att-table th {
+    background: var(--navy); color: white;
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.att-table td.learner-name {
+    font-weight: 500; position: sticky; left: 0;
+    background: var(--white); z-index: 1; min-width: 150px;
+}
+.dot { width: 20px; height: 20px; border-radius: 50%; display: inline-block; cursor: help; }
+.dot-present { background: #4CAF50; }
+.dot-absent  { background: var(--gold); }
+.dot-none    { background: var(--border); }
+.alert-success { background: #efe; border-left: 4px solid #4CAF50; padding: 0.75rem 1rem; border-radius: 4px; margin-bottom: 1rem; }
+.alert-error   { background: #fee; border-left: 4px solid red;     padding: 0.75rem 1rem; border-radius: 4px; margin-bottom: 1rem; }
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Page Header ─────────────────────────────────────── -->
+<div style="display:flex;justify-content:space-between;align-items:flex-end;
+            margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+  <div class="page-header" style="margin:0">
+    <h1>Attendance Management</h1>
+    <p>Add sessions and view all learner attendance</p>
+  </div>
+  <button onclick="document.getElementById('add-session-form').style.display='block'"
+          class="btn btn-primary">+ Add Session</button>
+</div>
+
+<!-- ── Messages ───────────────────────────────────────── -->
+{% if messages %}
+  {% for msg in messages %}
+    <div class="alert-{% if 'error' in msg.tags %}error{% else %}success{% endif %}">
+      {{ msg }}
+    </div>
+  {% endfor %}
+{% endif %}
+
+<!-- ── Add Session Form ───────────────────────────────── -->
+<!-- NOTE: only ONE style attribute per element -->
+<div id="add-session-form" style="display:none;margin-bottom:2rem;" class="card">
+  <div style="font-family:var(--font-head);font-weight:700;margin-bottom:1rem;">
+    Add New Class Session
+  </div>
+
+  {% if not modules %}
+    <div class="alert-error">
+      ⚠️ No modules found.
+      <a href="{% url 'manage_modules' %}">Add modules first</a>
+      before creating sessions.
+    </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'admin_attendance' %}">
+    {% csrf_token %}
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Session Title *</label>
+        <input name="title" required placeholder="e.g. Day 1 – Orientation">
+      </div>
+      <div class="form-group">
+        <label>Date *</label>
+        <input type="date" name="date" required>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>
+          Week / Module *
+          <small style="color:var(--muted);">({{ modules|length }} available)</small>
+        </label>
+        <select name="module" required {% if not modules %}disabled{% endif %}>
+          <option value="">-- Select Week / Module --</option>
+          {% for m in modules %}
+            <option value="{{ m.pk }}">Week {{ m.week_number }}: {{ m.title }}</option>
+          {% empty %}
+            <option disabled>No modules yet – add them first</option>
+          {% endfor %}
+        </select>
+        {% if not modules %}
+          <small style="color:red;">
+            No modules available.
+            <a href="{% url 'manage_modules' %}">Create modules →</a>
+          </small>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label>Day Type</label>
+        <select name="day_type">
+          <option value="friday">Friday</option>
+          <option value="saturday">Saturday</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Meeting Link</label>
+      <input type="url" name="meeting_link" placeholder="https://meet.google.com/...">
+    </div>
+
+    <div style="display:flex;gap:0.75rem;align-items:center;">
+      <button type="submit" class="btn btn-primary" {% if not modules %}disabled{% endif %}>
+        Add Session
+      </button>
+      <button type="button"
+              onclick="document.getElementById('add-session-form').style.display='none'"
+              class="btn btn-outline">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<!-- ── Attendance Grid ────────────────────────────────── -->
+{% if sessions %}
+<div class="section-title">Attendance Grid</div>
+<div class="card" style="padding:0;overflow:hidden;">
+  <div class="att-grid">
+    <table class="att-table" style="border-collapse:collapse;width:100%;">
+      <thead>
+        <tr>
+          <th style="position:sticky;left:0;z-index:2;background:var(--navy);">Learner</th>
+          {% for s in sessions %}
+            <th title="{{ s.title }}">
+              {{ s.date|date:"d M" }}<br>
+              <span style="font-weight:400;opacity:0.7;">{{ s.get_day_type_display }}</span>
+            </th>
+          {% endfor %}
+          <th>Total %</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for learner in learners %}
+        <tr>
+          <td class="learner-name">
+            <a href="{% url 'learner_detail' learner.pk %}"
+               style="color:var(--navy);">{{ learner.name }}</a>
+          </td>
+
+          {% for s in sessions %}
+            {% with rec=grid|get_item:s.id %}
+              <td style="text-align:center;">
+                {% with att=rec|get_item:learner.id %}
+                  {% if att %}
+                    <span class="dot dot-{{ att.status }}"
+                      title="{% if att.status == 'absent' and att.reason %}{{ att.reason }}{% else %}{{ att.get_status_display }}{% endif %}">
+                    </span>
+                  {% else %}
+                    <span class="dot dot-none" title="Not marked"></span>
+                  {% endif %}
+                {% endwith %}
+              </td>
+            {% endwith %}
+          {% endfor %}
+
+          <!-- FIX: att_pct is set in view (method can't be called with ()) in template -->
+          <td style="text-align:center;">
+            <strong>{{ learner.att_pct }}%</strong>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div style="padding:0.75rem 1.5rem;font-size:0.78rem;
+              color:var(--muted);border-top:1px solid var(--border);">
+    🟢 Present &nbsp; 🟡 Absent &nbsp; ⚪ Not marked
+    &nbsp;·&nbsp; Hover on dot to see absence reason
+  </div>
+</div>
+
+{% else %}
+<div class="card" style="text-align:center;color:var(--muted);padding:3rem;">
+  No sessions added yet. Add your first session above.
+</div>
+{% endif %}
+
+{% endblock %}

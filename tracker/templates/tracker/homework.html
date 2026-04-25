@@ -1,0 +1,111 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Homework – Jan Vigyan{% endblock %}
+{% block extra_style %}
+.hw-card{background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1rem;}
+.hw-card.reviewed{border-color:#4CAF50;}
+.hw-card.pending{border-color:var(--gold);}
+.star{color:var(--gold);}
+.upload-area{border:2px dashed var(--border);border-radius:10px;padding:2rem;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--cream);}
+.upload-area:hover{border-color:var(--red);background:var(--red-light);}
+{% endblock %}
+{% block content %}
+<div class="page-header"><h1>📁 Homework Submissions</h1><p>Submit your scripts, documents, and video links for each week</p></div>
+
+<div class="grid-2">
+  <div>
+    <div class="section-title">Submit Homework</div>
+    <div class="card">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group"><label>Week / Module *</label>
+          <select name="module" required>
+            <option value="">Select a week…</option>
+            {% for m in modules %}<option value="{{ m.pk }}">Week {{ m.week_number }}: {{ m.title }}</option>{% endfor %}
+          </select></div>
+        <div class="form-group"><label>Submission Title *</label>
+          <input name="title" required placeholder="e.g. My Week 1 Script – Climate Change"></div>
+        <div class="form-group"><label>Type of Submission *</label>
+          <select name="submission_type" id="sub-type" onchange="toggleFields()">
+            <option value="script">Script / Document only</option>
+            <option value="video">Video Link only</option>
+            <option value="both">Script + Video Link</option>
+          </select></div>
+
+        <div id="doc-field" class="form-group">
+          <label>Upload Document (PDF, DOC, DOCX)</label>
+          <div class="upload-area" onclick="document.getElementById('doc-input').click()">
+            <div style="font-size:1.5rem;margin-bottom:0.5rem;">📄</div>
+            <div style="font-size:0.9rem;color:var(--muted);">Click to upload or drag & drop</div>
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:0.25rem;">PDF, DOC, DOCX up to 50MB</div>
+          </div>
+          <input type="file" id="doc-input" name="document" accept=".pdf,.doc,.docx" style="display:none;"
+                 onchange="document.querySelector('.upload-area div').textContent='📎 '+this.files[0].name">
+        </div>
+
+        <div id="video-field" class="form-group" style="display:none;">
+          <label>Video Link</label>
+          <input type="url" name="video_url" placeholder="https://youtube.com/... or Google Drive link"></div>
+
+        <div class="form-group"><label>Notes for Mentor (optional)</label>
+          <textarea name="notes" placeholder="Any context or questions for your mentor…" style="min-height:80px;"></textarea></div>
+        <button type="submit" class="btn btn-primary">Submit Homework →</button>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-title">My Submissions</div>
+    {% for sub in submissions %}
+    <div class="hw-card {% if sub.mentor_feedback %}reviewed{% else %}pending{% endif %}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+        <div>
+          <span class="badge badge-blue">Week {{ sub.module.week_number }}</span>
+          <div style="font-weight:600;margin-top:0.4rem;">{{ sub.title }}</div>
+          <div style="font-size:0.78rem;color:var(--muted);">{{ sub.submitted_at|date:"d M Y, H:i" }}</div>
+        </div>
+        {% if sub.mentor_feedback %}<span class="badge badge-green">✓ Reviewed</span>
+        {% else %}<span class="badge badge-gold">⏳ Pending Review</span>{% endif %}
+      </div>
+
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+        {% if sub.document %}
+        <a href="{{ sub.document.url }}" target="_blank" class="btn btn-outline btn-sm">📄 View Document</a>
+        {% endif %}
+        {% if sub.video_url %}
+        <a href="{{ sub.video_url }}" target="_blank" class="btn btn-outline btn-sm">🎬 Watch Video</a>
+        {% endif %}
+      </div>
+
+      {% if sub.mentor_feedback %}
+      <div style="background:var(--cream);border-radius:8px;padding:0.85rem;font-size:0.88rem;">
+        <div style="font-weight:600;margin-bottom:0.4rem;color:var(--green);">👨‍🏫 Mentor Feedback</div>
+        <p style="color:var(--navy-mid);line-height:1.7;">{{ sub.mentor_feedback }}</p>
+        {% if sub.mentor_rating %}
+        <div style="margin-top:0.5rem;">
+          {% for i in "12345" %}
+          <span class="star" style="{% if forloop.counter > sub.mentor_rating %}opacity:0.25{% endif %}">★</span>
+          {% endfor %}
+          <span style="font-size:0.78rem;color:var(--muted);margin-left:0.4rem;">{{ sub.mentor_rating }}/5</span>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if sub.notes %}
+      <div style="margin-top:0.6rem;font-size:0.82rem;color:var(--muted);">📝 Your note: {{ sub.notes|truncatechars:80 }}</div>
+      {% endif %}
+    </div>
+    {% empty %}
+    <div class="card" style="text-align:center;color:var(--muted);padding:2rem;">No submissions yet. Submit your first homework!</div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+function toggleFields() {
+  var type = document.getElementById('sub-type').value;
+  document.getElementById('doc-field').style.display = (type === 'video') ? 'none' : 'block';
+  document.getElementById('video-field').style.display = (type === 'script') ? 'none' : 'block';
+}
+</script>
+{% endblock %}

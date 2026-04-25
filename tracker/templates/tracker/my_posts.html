@@ -1,0 +1,63 @@
+{% extends 'tracker/base.html' %}
+{% block title %}My Social Posts – Jan Vigyan{% endblock %}
+{% block content %}
+<div class="page-header"><h1>My Social Media Posts</h1><p>Track the content you've published as part of the program</p></div>
+
+<div class="stat-grid" style="margin-bottom:2rem;">
+  <div class="stat-card"><div class="stat-label">Total Posts</div><div class="stat-value red">{{ posts|length }}</div></div>
+  <div class="stat-card"><div class="stat-label">Total Views</div><div class="stat-value gold">{% for p in posts %}{% if forloop.first %}0{% endif %}{% endfor %}{{ posts|length }}</div></div>
+</div>
+
+<div class="grid-2">
+  <div>
+    <div style="font-family:var(--font-head);font-weight:700;font-size:1rem;margin-bottom:1rem;">Add New Post</div>
+    <div class="card">
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group"><label>Platform</label>
+          <select name="platform">
+            <option value="youtube">YouTube</option>
+            <option value="instagram">Instagram</option>
+            <option value="facebook">Facebook</option>
+            <option value="twitter">Twitter/X</option>
+            <option value="other">Other</option>
+          </select></div>
+        <div class="form-group"><label>Post URL</label><input type="url" name="post_url" placeholder="https://..."></div>
+        <div class="form-group"><label>Topic / Title</label><input type="text" name="topic" placeholder="What is this post about?"></div>
+        <div class="grid-2">
+          <div class="form-group"><label>Views</label><input type="number" name="views" placeholder="0" min="0"></div>
+          <div class="form-group"><label>Likes</label><input type="number" name="likes" placeholder="0" min="0"></div>
+        </div>
+        <div class="form-group"><label>Related Module</label>
+          <select name="module"><option value="">None</option>
+            {% for m in modules %}<option value="{{ m.pk }}">Week {{ m.week_number }}: {{ m.title }}</option>{% endfor %}
+          </select></div>
+        <div class="form-group"><label>Date Posted</label><input type="date" name="posted_date"></div>
+        <button type="submit" class="btn btn-primary">Add Post →</button>
+      </form>
+    </div>
+  </div>
+  <div>
+    <div style="font-family:var(--font-head);font-weight:700;font-size:1rem;margin-bottom:1rem;">My Posts</div>
+    {% for p in posts %}
+    <div class="card" style="margin-bottom:0.75rem;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem;">
+        <div>
+          <span class="badge {% if p.platform == 'youtube' %}badge-red{% elif p.platform == 'instagram' %}badge-gold{% else %}badge-blue{% endif %}" style="margin-bottom:0.4rem;">{{ p.get_platform_display }}</span>
+          <div style="font-weight:500;font-size:0.9rem;">{{ p.topic }}</div>
+          <div style="font-size:0.78rem;color:var(--muted);">{{ p.posted_date }}</div>
+        </div>
+        <a href="{{ p.post_url }}" target="_blank" class="btn btn-outline btn-sm">View ↗</a>
+      </div>
+      <div style="display:flex;gap:1rem;font-size:0.82rem;color:var(--muted);">
+        <span>👁 {{ p.views }} views</span>
+        <span>❤️ {{ p.likes }} likes</span>
+        {% if p.module %}<span>📚 Week {{ p.module.week_number }}</span>{% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="card" style="text-align:center;color:var(--muted);">No posts added yet. Start creating and sharing!</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

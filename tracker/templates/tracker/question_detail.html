@@ -1,0 +1,52 @@
+{% extends 'tracker/base.html' %}
+{% block title %}{{ question.title }} – Forum{% endblock %}
+{% block extra_style %}
+.answer-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1rem;}
+.answer-card.mentor{border-color:#4CAF50;background:#F9FFF9;}
+.answer-meta{font-size:0.78rem;color:var(--muted);margin-top:0.5rem;display:flex;gap:0.75rem;}
+{% endblock %}
+{% block content %}
+<div style="margin-bottom:1rem"><a href="{% url 'forum' %}" style="color:var(--muted);font-size:0.88rem;">← Back to Forum</a></div>
+
+<div class="card" style="margin-bottom:2rem;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
+    <div>
+      {% if question.module %}<span class="badge badge-blue" style="margin-bottom:0.5rem;">Week {{ question.module.week_number }}: {{ question.module.title }}</span>
+      {% else %}<span class="badge badge-gray" style="margin-bottom:0.5rem;">General</span>{% endif %}
+      <h1 style="font-family:var(--font-head);font-size:1.4rem;font-weight:800;">{{ question.title }}</h1>
+    </div>
+    {% if question.is_answered %}<span class="badge badge-green">✓ Answered</span>
+    {% else %}<span class="badge badge-red">Needs Answer</span>{% endif %}
+  </div>
+  <p style="font-size:0.95rem;line-height:1.8;color:var(--navy-mid);">{{ question.body }}</p>
+  <div style="font-size:0.78rem;color:var(--muted);margin-top:1rem;">
+    Asked by <strong>{{ question.learner.name }}</strong> · {{ question.posted_at|date:"d M Y, H:i" }}
+  </div>
+</div>
+
+<div class="section-title">{{ answers|length }} Answer{{ answers|length|pluralize }}</div>
+
+{% for ans in answers %}
+<div class="answer-card {% if ans.is_mentor_answer %}mentor{% endif %}">
+  {% if ans.is_mentor_answer %}<span class="badge badge-green" style="margin-bottom:0.75rem;">👨‍🏫 Mentor Answer</span>{% endif %}
+  <p style="font-size:0.93rem;line-height:1.8;color:var(--navy-mid);">{{ ans.body }}</p>
+  <div class="answer-meta">
+    <span>{{ ans.author.get_full_name|default:ans.author.username }}</span>
+    <span>{{ ans.posted_at|date:"d M Y, H:i" }}</span>
+  </div>
+</div>
+{% empty %}
+<div style="text-align:center;color:var(--muted);padding:2rem;font-size:0.9rem;">No answers yet. Be the first to help!</div>
+{% endfor %}
+
+<div class="card" style="margin-top:2rem;">
+  <div style="font-family:var(--font-head);font-weight:700;margin-bottom:1rem;">
+    {% if user.is_staff %}Post Mentor Answer{% else %}Post an Answer{% endif %}
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group"><textarea name="body" required placeholder="Write your answer here…" style="min-height:120px;"></textarea></div>
+    <button type="submit" class="btn btn-primary">Post Answer →</button>
+  </form>
+</div>
+{% endblock %}

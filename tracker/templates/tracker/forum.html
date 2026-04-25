@@ -1,0 +1,56 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Forum – Jan Vigyan{% endblock %}
+{% block extra_style %}
+.q-card{background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1rem;transition:all 0.2s;}
+.q-card:hover{border-color:var(--red);transform:translateY(-1px);box-shadow:0 4px 16px rgba(217,79,60,0.08);}
+.q-title{font-family:var(--font-head);font-weight:700;font-size:1rem;margin-bottom:0.4rem;}
+.q-meta{font-size:0.78rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;}
+.filter-row{display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1.5rem;align-items:center;}
+.filter-btn{padding:0.4rem 1rem;border-radius:999px;border:1.5px solid var(--border);font-size:0.82rem;cursor:pointer;background:var(--white);color:var(--navy);font-family:var(--font-body);}
+.filter-btn.active{background:var(--red);color:white;border-color:var(--red);}
+{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+  <div class="page-header" style="margin:0">
+    <h1>💬 Forum & Q&A</h1>
+    <p>Ask questions by week or ask anything anytime</p>
+  </div>
+  <a href="{% url 'ask_question' %}" class="btn btn-primary">+ Ask a Question</a>
+</div>
+
+<div class="filter-row">
+  <a href="{% url 'forum' %}" class="filter-btn {% if not selected_module %}active{% endif %}">All Questions</a>
+  {% for m in modules %}
+  <a href="{% url 'forum' %}?module={{ m.pk }}" class="filter-btn {% if selected_module == m.pk|stringformat:'s' %}active{% endif %}">Week {{ m.week_number }}</a>
+  {% endfor %}
+</div>
+
+{% for q in questions %}
+<a href="{% url 'question_detail' q.pk %}" class="q-card" style="display:block;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
+    <div style="flex:1;">
+      {% if q.is_pinned %}<span style="font-size:0.75rem;color:var(--gold);">📌 Pinned &nbsp;</span>{% endif %}
+      <div class="q-title">{{ q.title }}</div>
+      <div style="color:var(--muted);font-size:0.85rem;margin:0.35rem 0 0.6rem;">{{ q.body|truncatechars:120 }}</div>
+      <div class="q-meta">
+        <span>👤 {{ q.learner.name }}</span>
+        {% if q.module %}<span class="badge badge-blue">Week {{ q.module.week_number }}</span>
+        {% else %}<span class="badge badge-gray">General</span>{% endif %}
+        <span>🕐 {{ q.posted_at|date:"d M, H:i" }}</span>
+        <span>💬 {{ q.answer_count }} answer{{ q.answer_count|pluralize }}</span>
+      </div>
+    </div>
+    {% if q.is_answered %}
+      <span class="badge badge-green">✓ Answered</span>
+    {% else %}
+      <span class="badge badge-red">Needs Answer</span>
+    {% endif %}
+  </div>
+</a>
+{% empty %}
+<div class="card" style="text-align:center;color:var(--muted);padding:3rem;">
+  No questions yet {% if selected_module %}for this week{% endif %}. Be the first to ask!<br><br>
+  <a href="{% url 'ask_question' %}" class="btn btn-primary">Ask a Question</a>
+</div>
+{% endfor %}
+{% endblock %}

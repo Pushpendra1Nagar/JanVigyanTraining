@@ -1,0 +1,123 @@
+{% extends 'tracker/base.html' %}
+{% block title %}My Dashboard – Jan Vigyan{% endblock %}
+{% block extra_style %}
+.hero-card {
+  background: var(--navy);
+  border-radius: 16px;
+  padding: 2rem 2.5rem;
+  color: white;
+  margin-bottom: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero-card::after {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 260px; height: 260px;
+  background: radial-gradient(circle, rgba(232,160,32,0.25) 0%, transparent 70%);
+}
+.hero-card h2 { font-family: var(--font-head); font-size: 1.6rem; font-weight: 800; margin-bottom: 0.3rem; }
+.hero-card p { color: rgba(255,255,255,0.55); font-size: 0.9rem; margin-bottom: 1.5rem; }
+.hero-card .prog-label { font-size: 0.8rem; color: rgba(255,255,255,0.5); margin-bottom: 0.5rem; display: flex; justify-content: space-between; }
+.hero-prog-wrap { height: 10px; background: rgba(255,255,255,0.15); border-radius: 999px; overflow: hidden; }
+.hero-prog-fill { height: 100%; background: linear-gradient(90deg, var(--red), var(--gold)); border-radius: 999px; }
+.section-title { font-family: var(--font-head); font-size: 1rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+.section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.module-card {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  transition: all 0.2s;
+  cursor: pointer;
+  display: block;
+}
+.module-card:hover { border-color: var(--red); transform: translateY(-2px); box-shadow: 0 4px 20px rgba(217,79,60,0.1); }
+.module-card.done { border-color: #4CAF50; background: #F9FFF9; }
+.module-week { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin-bottom: 0.5rem; }
+.module-title { font-family: var(--font-head); font-size: 0.95rem; font-weight: 700; margin-bottom: 0.75rem; }
+.done-mark { font-size: 1.2rem; }
+.recent-list { display: flex; flex-direction: column; gap: 0.75rem; }
+.recent-item { display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1rem; background: var(--white); border: 1px solid var(--border); border-radius: 10px; font-size: 0.88rem; }
+.recent-item .ri-title { font-weight: 500; }
+.recent-item .ri-sub { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+{% endblock %}
+{% block content %}
+<div class="hero-card">
+  <h2>नमस्ते, {{ learner.name }} 👋</h2>
+  <p>{{ learner.get_background_display }} · {{ learner.city }}, {{ learner.state }}</p>
+  <div class="prog-label"><span>Overall Progress</span><span>{{ progress }}%</span></div>
+  <div class="hero-prog-wrap">
+    <div class="hero-prog-fill" style="width:{{ progress }}%"></div>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-label">Progress</div>
+    <div class="stat-value red">{{ progress }}%</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Assignments Submitted</div>
+    <div class="stat-value">{{ learner.assignments_submitted }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Social Posts</div>
+    <div class="stat-value gold">{{ learner.social_posts_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Payment</div>
+    <div class="stat-value {% if learner.payment_done %}green{% else %}red{% endif %}">
+      {% if learner.payment_done %}Paid{% else %}Pending{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="section-title">Learning Modules</div>
+<div class="module-grid">
+{% for module in modules %}
+  {% with comp=completions|default_if_none:'' %}
+  <a class="module-card {% if completions and completions|length > 0 %}{% for k,v in completions.items %}{% if k == module.pk and v.completed %}done{% endif %}{% endfor %}{% endif %}" href="{% url 'module_detail' module.pk %}">
+    <div class="module-week">Week {{ module.week_number }}</div>
+    <div class="module-title">{{ module.title }}</div>
+    {% for k,v in completions.items %}{% if k == module.pk %}
+      {% if v.completed %}<span class="badge badge-green">✓ Completed</span>{% else %}<span class="badge badge-gray">In Progress</span>{% endif %}
+    {% endif %}{% endfor %}
+  </a>
+  {% endwith %}
+{% empty %}
+  <div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">No modules added yet. Check back soon!</div>
+{% endfor %}
+</div>
+
+<div class="grid-2" style="margin-top:1rem;">
+  <div>
+    <div class="section-title">Recent Submissions</div>
+    <div class="recent-list">
+      {% for sub in submissions %}
+      <div class="recent-item">
+        <div><div class="ri-title">{{ sub.assignment.title }}</div><div class="ri-sub">Week {{ sub.assignment.module.week_number }}</div></div>
+        {% if sub.mentor_rating %}<span class="badge badge-gold">★ {{ sub.mentor_rating }}/5</span>{% else %}<span class="badge badge-gray">Awaiting Review</span>{% endif %}
+      </div>
+      {% empty %}
+      <div class="card" style="text-align:center;color:var(--muted);font-size:0.88rem;">No submissions yet</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div>
+    <div class="section-title">Recent Discussions</div>
+    <div class="recent-list">
+      {% for d in discussions %}
+      <div class="recent-item">
+        <div><div class="ri-title">{{ d.learner.name }}</div><div class="ri-sub">{{ d.message|truncatechars:60 }}</div></div>
+        <span class="badge badge-blue">Week {{ d.module.week_number }}</span>
+      </div>
+      {% empty %}
+      <div class="card" style="text-align:center;color:var(--muted);font-size:0.88rem;">No discussions yet</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'tracker/base.html' %}
+{% block title %}{{ module.title }} – Jan Vigyan{% endblock %}
+{% block extra_style %}
+.hw-box { background: #FDF3E0; border: 1.5px solid #F0D080; border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 2rem; }
+.hw-box h4 { font-family: var(--font-head); font-weight: 700; color: #B07810; margin-bottom: 0.5rem; }
+.hw-box p { font-size: 0.9rem; color: #6B4C00; line-height: 1.8; white-space: pre-line; }
+.day-block { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+.day-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: var(--red); margin-bottom: 0.5rem; }
+.day-content { font-size: 0.9rem; line-height: 1.9; color: var(--navy-mid); white-space: pre-line; }
+{% endblock %}
+{% block content %}
+<div style="margin-bottom:1rem"><a href="{% url 'dashboard' %}" style="color:var(--muted);font-size:0.88rem;">← Back to Dashboard</a></div>
+
+<div class="page-header">
+  <span class="badge badge-red" style="margin-bottom:0.5rem">Week {{ module.week_number }}</span>
+  <h1>{{ module.title }}</h1>
+  <p>{{ module.description }}</p>
+</div>
+
+{% if completion %}
+<div class="card" style="margin-bottom:2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+  <div>
+    <div style="font-weight:500;margin-bottom:0.25rem;">Your Status</div>
+    {% if completion.completed %}
+      <span class="badge badge-green">✓ Completed on {{ completion.completed_date }}</span>
+    {% else %}
+      <span class="badge badge-gray">Not completed yet</span>
+    {% endif %}
+  </div>
+  {% if not completion.completed %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="complete">
+    <button type="submit" class="btn btn-primary">Mark as Complete ✓</button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if module.video_url %}
+<div class="card" style="margin-bottom:1.5rem;">
+  <div style="font-family:var(--font-head);font-weight:700;margin-bottom:1rem;">📹 Video Lesson</div>
+  <a href="{{ module.video_url }}" target="_blank" class="btn btn-primary">Watch Video →</a>
+</div>
+{% endif %}
+
+{% if module.reading_material %}
+<div class="section-title">Session Topics</div>
+<div style="margin-bottom:2rem;">
+  {% for line in module.reading_material.splitlines %}
+    {% if line|slice:":3" == "Day" %}
+      {% if not forloop.first %}</div>{% endif %}
+      <div class="day-block"><div class="day-label">{{ line }}</div><div class="day-content">
+    {% else %}
+      {{ line }}{% if not forloop.last %}&#10;{% endif %}
+    {% endif %}
+  {% endfor %}
+  </div></div>
+{% endif %}
+
+{% if module.resources %}
+<div class="hw-box">
+  <h4>📝 Homework & Resources</h4>
+  <p>{{ module.resources }}</p>
+</div>
+{% endif %}
+
+{% if learner %}
+<div class="section-title">Discussion</div>
+<div style="margin-bottom:1.5rem;">
+  {% for d in discussions %}
+  <div style="background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:0.75rem;">
+    <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+      <span style="font-weight:500;font-size:0.88rem;">{{ d.learner.name }}</span>
+      <span style="font-size:0.78rem;color:var(--muted);">{{ d.posted_at|date:"d M, H:i" }}</span>
+    </div>
+    <p style="font-size:0.9rem;line-height:1.7;color:var(--navy-mid);">{{ d.message }}</p>
+  </div>
+  {% empty %}
+  <div style="text-align:center;color:var(--muted);padding:1.5rem;font-size:0.9rem;">Be the first to share your thoughts!</div>
+  {% endfor %}
+</div>
+<div class="card">
+  <div style="font-weight:600;margin-bottom:0.75rem;font-size:0.9rem;">Add to Discussion</div>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="discuss">
+    <div class="form-group"><textarea name="message" placeholder="Share your thoughts, questions, or insights about this week…"></textarea></div>
+    <button type="submit" class="btn btn-primary">Post Comment</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

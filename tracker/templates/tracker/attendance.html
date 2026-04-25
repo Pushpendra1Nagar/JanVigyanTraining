@@ -1,0 +1,178 @@
+{% extends 'tracker/base.html' %}
+{% load dict_extras %}
+
+{% block title %}Attendance – Jan Vigyan{% endblock %}
+
+{% block extra_style %}
+.session-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+.session-card.present { border-color: #4CAF50; background: #F9FFF9; }
+.session-card.absent  { border-color: var(--gold); background: #FFFDF0; }
+.session-card.future  { opacity: 0.6; }
+.session-meta { font-size: 0.78rem; color: var(--muted); margin-top: 0.25rem; }
+.radio-group { display: flex; gap: 0.75rem; align-items: center; }
+.radio-group label {
+    display: flex; align-items: center; gap: 0.4rem;
+    font-size: 0.88rem; font-weight: 500; cursor: pointer; margin: 0;
+}
+.radio-group input[type=radio] { width: auto; }
+.reason-box { margin-top: 0.75rem; width: 100%; }
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <h1>My Attendance</h1>
+  <p>Mark your attendance for each class session</p>
+</div>
+
+<!-- ── Stats ──────────────────────────────────────────── -->
+<div class="stat-grid" style="margin-bottom:2rem;">
+  <div class="stat-card">
+    <div class="stat-label">Total Sessions</div>
+    <div class="stat-value">{{ sessions|length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Present</div>
+    <div class="stat-value green">{{ present_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Attendance %</div>
+    <div class="stat-value">{{ learner.attendance_percent }}%</div>
+  </div>
+</div>
+
+<!-- ── Messages ───────────────────────────────────────── -->
+{% if messages %}
+  {% for msg in messages %}
+    <div style="padding:0.75rem 1rem;margin-bottom:1rem;border-radius:6px;
+         background:{% if 'error' in msg.tags %}#fee;border-left:4px solid red
+         {% else %}#efe;border-left:4px solid #4CAF50{% endif %};">
+      {{ msg }}
+    </div>
+  {% endfor %}
+{% endif %}
+
+<!-- ── Sessions grouped by Module ─────────────────────── -->
+{% regroup sessions by module as module_sessions %}
+
+{% for group in module_sessions %}
+  <div class="section-title">
+    Week {{ group.grouper.week_number }}: {{ group.grouper.title }}
+  </div>
+
+  {% for session in group.list %}
+
+    {# ── Get the attendance record for this session ── #}
+    {% with rec=attendance_map|get_item:session.id %}
+
+      {# Decide card CSS class based on attendance status #}
+      <div class="session-card {% if rec %}{{ rec.status }}{% endif %}">
+
+        {# ── Left: Session Info ── #}
+        <div>
+          <div style="font-weight:600;font-size:0.95rem;">{{ session.title }}</div>
+          <div class="session-meta">
+            📅 {{ session.date|date:"l, d M Y" }}
+            {% if session.meeting_link %}
+              · <a href="{{ session.meeting_link }}" target="_blank"
+                   style="color:var(--red);">Join Session ↗</a>
+            {% endif %}
+          </div>
+
+          {# ── Show current status badge ── #}
+          {% if rec %}
+            <div style="margin-top:0.5rem;">
+              {% if rec.status == 'present' %}
+                <span class="badge badge-green">✓ Present</span>
+              {% else %}
+                <span class="badge badge-gold">✗ Absent</span>
+                {% if rec.reason %}
+                  <div style="font-size:0.8rem;color:var(--muted);margin-top:0.4rem;">
+                    Reason: {{ rec.reason }}
+                  </div>
+                {% endif %}
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+
+        {# ── Right: Mark Attendance Form ── #}
+        <form method="post" style="min-width:260px;">
+          {% csrf_token %}
+          <input type="hidden" name="session_id" value="{{ session.pk }}">
+
+          <div class="radio-group">
+            <label>
+              {# FIX: use rec.status == 'present' directly, NOT |status filter #}
+              <input type="radio" name="status" value="present"
+                {% if rec and rec.status == 'present' %}checked{% endif %}>
+              ✅ Present
+            </label>
+            <label>
+              <input type="radio" name="status" value="absent"
+                {% if rec and rec.status == 'absent' %}checked{% endif %}>
+              ❌ Absent
+            </label>
+          </div>
+
+          {# Reason box – shown if absent #}
+          <div class="reason-box" id="reason-{{ session.pk }}"
+               {% if not rec or rec.status != 'absent' %}style="display:none;"{% endif %}>
+            <textarea name="reason"
+                      placeholder="Reason for absence (required)…"
+                      style="min-height:60px;margin-top:0.5rem;font-size:0.85rem;">
+              {# FIX: use rec.reason directly, NOT |reason filter #}
+              {% if rec %}{{ rec.reason }}{% endif %}
+            </textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-sm"
+                  style="margin-top:0.6rem;">Save</button>
+        </form>
+
+      </div>{# end session-card #}
+
+    {% endwith %}
+  {% endfor %}
+{% endfor %}
+
+{% if not sessions %}
+  <div class="card" style="text-align:center;color:var(--muted);padding:3rem;">
+    No sessions have been added yet. Check back soon!
+  </div>
+{% endif %}
+
+<!-- ── JS: Show/hide reason box ───────────────────────── -->
+<script>
+document.querySelectorAll('input[type=radio][name=status]').forEach(function(radio) {
+  radio.addEventListener('change', function() {
+    var form      = this.closest('form');
+    var sessionId = form.querySelector('input[name=session_id]').value;
+    var reasonBox = document.getElementById('reason-' + sessionId);
+    if (reasonBox) {
+      reasonBox.style.display = (this.value === 'absent') ? 'block' : 'none';
+    }
+  });
+});
+
+// Show reason box on page load if absent is already checked
+document.querySelectorAll('input[type=radio][value=absent]:checked').forEach(function(r) {
+  var form      = r.closest('form');
+  var sessionId = form.querySelector('input[name=session_id]').value;
+  var box       = document.getElementById('reason-' + sessionId);
+  if (box) box.style.display = 'block';
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Review Homework – Jan Vigyan{% endblock %}
+{% block extra_style %}
+.hw-row{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1rem;}
+.hw-row.reviewed{border-left:4px solid #4CAF50;}
+.hw-row.pending{border-left:4px solid var(--gold);}
+.star-rating label{cursor:pointer;font-size:1.3rem;color:var(--border);}
+.star-rating input[type=radio]{display:none;}
+.star-rating input[type=radio]:checked ~ label,.star-rating label:hover,.star-rating label:hover ~ label{color:var(--gold);}
+{% endblock %}
+{% block content %}
+<div class="page-header"><h1>📋 Homework Review</h1><p>Review and give feedback on participant submissions</p></div>
+
+<div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1.5rem;align-items:center;">
+  <a href="{% url 'admin_homework' %}" class="btn {% if not selected_module %}btn-primary{% else %}btn-outline{% endif %} btn-sm">All</a>
+  {% for m in modules %}
+  <a href="{% url 'admin_homework' %}?module={{ m.pk }}" class="btn {% if selected_module == m.pk|stringformat:'s' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Week {{ m.week_number }}</a>
+  {% endfor %}
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-label">Total Submissions</div><div class="stat-value">{{ submissions|length }}</div></div>
+  <div class="stat-card"><div class="stat-label">Pending Review</div><div class="stat-value gold">{% with p=submissions|length %}{{ p }}{% endwith %}</div></div>
+</div>
+
+{% for sub in submissions %}
+<div class="hw-row {% if sub.mentor_feedback %}reviewed{% else %}pending{% endif %}">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
+    <div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.4rem;">
+        <span class="badge badge-blue">Week {{ sub.module.week_number }}</span>
+        <span class="badge badge-gray">{{ sub.get_submission_type_display }}</span>
+        {% if sub.mentor_feedback %}<span class="badge badge-green">✓ Reviewed</span>
+        {% else %}<span class="badge badge-gold">⏳ Needs Review</span>{% endif %}
+      </div>
+      <div style="font-weight:600;font-size:1rem;">{{ sub.title }}</div>
+      <div style="font-size:0.82rem;color:var(--muted);">by <strong>{{ sub.learner.name }}</strong> · {{ sub.submitted_at|date:"d M Y, H:i" }}</div>
+      {% if sub.notes %}<div style="font-size:0.82rem;color:var(--muted);margin-top:0.3rem;">📝 {{ sub.notes }}</div>{% endif %}
+    </div>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      {% if sub.document %}<a href="{{ sub.document.url }}" target="_blank" class="btn btn-outline btn-sm">📄 Document</a>{% endif %}
+      {% if sub.video_url %}<a href="{{ sub.video_url }}" target="_blank" class="btn btn-outline btn-sm">🎬 Video</a>{% endif %}
+    </div>
+  </div>
+
+  <form method="post" style="background:var(--cream);border-radius:10px;padding:1rem;">
+    {% csrf_token %}
+    <input type="hidden" name="submission_id" value="{{ sub.pk }}">
+    <div class="form-group"><label>Feedback for {{ sub.learner.name }}</label>
+      <textarea name="mentor_feedback" placeholder="Write your feedback…" style="min-height:80px;">{{ sub.mentor_feedback }}</textarea></div>
+    <div class="form-group">
+      <label>Rating</label>
+      <select name="mentor_rating" style="max-width:200px;">
+        <option value="">No rating</option>
+        {% for i in "12345" %}<option value="{{ forloop.counter }}" {% if sub.mentor_rating == forloop.counter %}selected{% endif %}>{{ forloop.counter }} Star{{ forloop.counter|pluralize }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-green btn-sm">Save Feedback</button>
+  </form>
+</div>
+{% empty %}
+<div class="card" style="text-align:center;color:var(--muted);padding:3rem;">No submissions yet.</div>
+{% endfor %}
+{% endblock %}

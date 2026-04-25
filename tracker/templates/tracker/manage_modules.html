@@ -1,0 +1,30 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Manage Modules – Jan Vigyan{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Manage Modules</h1><p>Add and view course modules</p></div>
+<div class="grid-2">
+  <div class="card">
+    <div style="font-family:var(--font-head);font-weight:700;margin-bottom:1rem;">Add New Module</div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group"><label>Week Number *</label><input type="number" name="week_number" min="1" max="9" required></div>
+      <div class="form-group"><label>Title *</label><input name="title" required placeholder="Module title"></div>
+      <div class="form-group"><label>Description *</label><textarea name="description" required placeholder="What learners will study…"></textarea></div>
+      <div class="form-group"><label>Video URL</label><input type="url" name="video_url" placeholder="https://youtube.com/..."></div>
+      <div class="form-group"><label>Reading Material</label><textarea name="reading_material" placeholder="Text content…"></textarea></div>
+      <div class="form-group"><label>Resources & Tools (one per line)</label><textarea name="resources" placeholder="Canva - https://canva.com&#10;CapCut - https://capcut.com"></textarea></div>
+      <button type="submit" class="btn btn-primary">Add Module →</button>
+    </form>
+  </div>
+  <div>
+    {% for m in modules %}
+    <div class="card" style="margin-bottom:1rem;">
+      <span class="badge badge-red" style="margin-bottom:0.5rem">Week {{ m.week_number }}</span>
+      <div style="font-family:var(--font-head);font-weight:700;margin-bottom:0.4rem;">{{ m.title }}</div>
+      <p style="font-size:0.85rem;color:var(--muted);">{{ m.description|truncatechars:120 }}</p>
+      {% if m.video_url %}<a href="{{ m.video_url }}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:0.75rem">📹 Video</a>{% endif %}
+    </div>
+    {% empty %}<div class="card" style="text-align:center;color:var(--muted);">No modules added yet.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}
