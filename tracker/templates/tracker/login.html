@@ -1,74 +1,168 @@
 {% extends 'tracker/base.html' %}
 {% block title %}Login – Jan Vigyan{% endblock %}
 {% block extra_style %}
-.main { padding: 0; max-width: none; }
-.login-wrap { width: 100%; min-height: 100vh; display: flex; }
-.login-left {
-  flex: 1;
-  background: var(--navy);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 4rem;
-  position: relative;
-  overflow: hidden;
+/* reset main for full-bleed layout */
+.main{padding:0;max-width:none;}
+
+.login-wrap{
+  width:100%;
+  min-height:100vh;
+  display:flex;
 }
-.login-left::before {
-  content: '';
-  position: absolute;
-  top: -100px; right: -100px;
-  width: 400px; height: 400px;
-  background: radial-gradient(circle, rgba(217,79,60,0.3) 0%, transparent 70%);
-  pointer-events: none;
+
+/* ── LEFT PANEL ── */
+.login-left{
+  flex:1;
+  background:var(--navy);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  padding:4rem;
+  position:relative;
+  overflow:hidden;
 }
-.login-logo { font-family: var(--font-head); font-weight: 800; font-size: 2.5rem; color: white; line-height: 1.1; margin-bottom: 1.5rem; }
-.login-logo span { color: var(--red); }
-.login-tagline { color: rgba(255,255,255,0.55); font-size: 1rem; max-width: 340px; line-height: 1.7; margin-bottom: 2rem; }
-.login-stats { display: flex; gap: 2rem; }
-.login-stat .num { font-family: var(--font-head); font-size: 1.6rem; font-weight: 800; color: var(--gold); }
-.login-stat .lbl { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 2px; }
-.login-right {
-  width: 440px;
-  background: var(--cream);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 4rem 3rem;
+.login-left::before{
+  content:'';
+  position:absolute;
+  top:-100px;right:-100px;
+  width:400px;height:400px;
+  background:radial-gradient(circle,rgba(217,79,60,0.3) 0%,transparent 70%);
+  pointer-events:none;
 }
-.login-right h2 { font-family: var(--font-head); font-size: 1.6rem; font-weight: 800; margin-bottom: 0.5rem; }
-.login-right p { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
-@media (max-width: 768px) { .login-left { display: none; } .login-right { width: 100%; } }
+.login-logo{
+  font-family:var(--font-head);
+  font-weight:800;
+  font-size:2.5rem;
+  color:white;
+  line-height:1.15;
+  margin-bottom:1.5rem;
+}
+.login-logo span{color:var(--red);}
+.login-tagline{
+  color:rgba(255,255,255,0.55);
+  font-size:1rem;
+  max-width:340px;
+  line-height:1.7;
+  margin-bottom:2rem;
+}
+.login-stats{display:flex;gap:2rem;flex-wrap:wrap;}
+.login-stat .num{font-family:var(--font-head);font-size:1.6rem;font-weight:800;color:var(--gold);}
+.login-stat .lbl{font-size:0.75rem;color:rgba(255,255,255,0.4);margin-top:2px;}
+
+/* ── RIGHT PANEL ── */
+.login-right{
+  width:440px;
+  flex-shrink:0;
+  background:var(--cream);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:4rem 3rem;
+}
+.login-right h2{font-family:var(--font-head);font-size:1.6rem;font-weight:800;margin-bottom:0.5rem;}
+.login-right .sub{color:var(--muted);font-size:0.9rem;margin-bottom:2rem;}
+
+.divider{display:flex;align-items:center;gap:1rem;margin:1.25rem 0;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.divider span{font-size:0.78rem;color:var(--muted);white-space:nowrap;}
+
+.explore-btn{
+  width:100%;padding:0.75rem;border-radius:8px;
+  border:2px dashed var(--border);background:transparent;
+  color:var(--muted);font-family:var(--font-body);font-size:0.88rem;
+  cursor:pointer;transition:all 0.2s;text-align:center;display:block;
+}
+.explore-btn:hover{border-color:var(--red);color:var(--red);background:var(--red-light);}
+.explore-note{font-size:0.75rem;color:var(--muted);text-align:center;margin-top:0.75rem;line-height:1.5;}
+
+/* ── MOBILE ── */
+@media(max-width:768px){
+  .login-wrap{flex-direction:column;min-height:100vh;}
+
+  /* compact hero strip */
+  .login-left{
+    padding:2rem 1.5rem 1.75rem;
+    flex:none;
+  }
+  .login-logo{font-size:1.6rem;margin-bottom:0.85rem;}
+  .login-tagline{font-size:0.85rem;margin-bottom:1.25rem;max-width:100%;}
+  .login-stats{gap:1.25rem;}
+  .login-stat .num{font-size:1.25rem;}
+  .login-stat .lbl{font-size:0.7rem;}
+
+  /* form panel fills rest */
+  .login-right{
+    width:100%;
+    flex:1;
+    padding:2rem 1.5rem 2.5rem;
+  }
+  .login-right h2{font-size:1.3rem;}
+}
+
+@media(max-width:400px){
+  .login-left{padding:1.5rem 1.25rem;}
+  .login-right{padding:1.5rem 1.25rem 2rem;}
+}
 {% endblock %}
+
 {% block content %}
 <div class="login-wrap">
+
+  <!-- Left hero -->
   <div class="login-left">
-    <div class="login-logo">Jan Vigyan<br><span>Digital Creator</span><br>Program</div>
-    <div class="login-tagline">A hands-on digital training course for activists, citizen journalists, students and freelancers. Organised by AIPSN.</div>
+    <div class="login-logo">
+      Jan Vigyan<br>
+      <span>Digital Creator</span><br>
+      Program
+    </div>
+    <div class="login-tagline">
+      A hands-on digital training course for activists, citizen journalists,
+      students and freelancers. Organised by AIPSN.
+    </div>
     <div class="login-stats">
-      <div class="login-stat"><div class="num">9</div><div class="lbl">Weeks</div></div>
+      <div class="login-stat"><div class="num">8</div><div class="lbl">Weeks</div></div>
       <div class="login-stat"><div class="num">100%</div><div class="lbl">Online</div></div>
     </div>
   </div>
+
+  <!-- Right form -->
   <div class="login-right">
     <h2>Welcome back</h2>
-    <p>Sign in to your learning portal</p>
+    <p class="sub">Sign in to your learning portal</p>
+
     {% if form.errors %}
     <div class="alert alert-error">Invalid username or password. Please try again.</div>
     {% endif %}
+
     <form method="post">
       {% csrf_token %}
       <div class="form-group">
         <label>Username</label>
-        <input type="text" name="username" placeholder="Enter your username" autofocus>
+        <input type="text" name="username" placeholder="Enter your username" autofocus autocomplete="username">
       </div>
       <div class="form-group">
         <label>Password</label>
-        <input type="password" name="password" placeholder="Enter your password">
+        <input type="password" name="password" placeholder="Enter your password" autocomplete="current-password">
       </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.75rem;">Sign In →</button>
+      <button type="submit" class="btn btn-primary"
+        style="width:100%;justify-content:center;padding:0.75rem;font-size:1rem;">
+        Sign In →
+      </button>
     </form>
-    <p style="margin-top:1.5rem;font-size:0.8rem;color:var(--muted);text-align:center;">Contact your coordinator if you need access</p>
+
+    <div class="divider"><span>or</span></div>
+
+    <a href="{% url 'explore' %}" class="explore-btn">👀 Explore without login</a>
+    <p class="explore-note">
+      Browse program modules, schedule, and showcase.<br>
+      You won't be able to submit homework or mark attendance.
+    </p>
+
+    <p style="margin-top:1.5rem;font-size:0.8rem;color:var(--muted);text-align:center;">
+      Contact your coordinator if you need access
+    </p>
   </div>
+
 </div>
 {% endblock %}

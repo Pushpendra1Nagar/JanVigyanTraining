@@ -1,0 +1,255 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Explore – Jan Vigyan Digital Creator Program{% endblock %}
+{% block extra_style %}
+
+/* ── EXPLORE BANNER ── */
+.explore-banner{
+  background:var(--navy);
+  border-radius:16px;
+  padding:1.75rem 2rem;
+  color:white;
+  margin-bottom:2rem;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:1rem;
+}
+.explore-banner::after{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:260px;height:260px;
+  background:radial-gradient(circle,rgba(232,160,32,0.2) 0%,transparent 70%);
+  pointer-events:none;
+}
+.explore-banner h2{font-family:var(--font-head);font-size:1.35rem;font-weight:800;margin-bottom:0.35rem;}
+.explore-banner p{color:rgba(255,255,255,0.55);font-size:0.88rem;max-width:500px;line-height:1.6;}
+
+/* ── MODULE GRID ── */
+.module-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:1rem;
+  margin-bottom:2rem;
+}
+.module-card{
+  background:var(--white);
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  padding:1.25rem;
+  transition:all 0.2s;
+  display:block;
+}
+.module-card:hover{border-color:var(--red);transform:translateY(-2px);box-shadow:0 4px 20px rgba(217,79,60,0.1);}
+.module-week{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:600;margin-bottom:0.4rem;}
+.module-title{font-family:var(--font-head);font-size:0.95rem;font-weight:700;margin-bottom:0.5rem;}
+.module-desc{font-size:0.83rem;color:var(--muted);line-height:1.6;}
+
+/* ── SESSION ROW ── */
+.session-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0.85rem 1rem;
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:10px;
+  margin-bottom:0.5rem;
+  font-size:0.88rem;
+  flex-wrap:wrap;
+  gap:0.5rem;
+}
+
+/* ── LOCKED BANNER ── */
+.locked-banner{
+  background:var(--red-light);
+  border:1.5px dashed var(--red);
+  border-radius:12px;
+  padding:1.1rem 1.25rem;
+  text-align:center;
+  margin-bottom:1.5rem;
+  font-size:0.9rem;
+  line-height:1.6;
+}
+
+/* ── POST CARD ── */
+.post-card{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:1.25rem;
+}
+
+/* ── BOTTOM CTA ── */
+.bottom-cta{
+  background:var(--navy);
+  border-radius:16px;
+  padding:2.5rem 2rem;
+  text-align:center;
+  color:white;
+}
+.bottom-cta-title{
+  font-family:var(--font-head);
+  font-size:1.4rem;
+  font-weight:800;
+  margin-bottom:0.75rem;
+}
+.bottom-cta p{
+  color:rgba(255,255,255,0.55);
+  margin-bottom:1.5rem;
+  font-size:0.9rem;
+  line-height:1.7;
+}
+
+/* ── SHOWCASE GRID ── */
+.showcase-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:1rem;
+  margin-bottom:2rem;
+}
+
+/* ── MOBILE ── */
+@media(max-width:768px){
+  .explore-banner{padding:1.25rem 1.25rem;}
+  .explore-banner h2{font-size:1.1rem;}
+  .explore-banner .btn{width:100%;justify-content:center;}
+
+  .module-grid{grid-template-columns:1fr;}
+  .showcase-grid{grid-template-columns:1fr;}
+
+  .session-row{flex-direction:column;align-items:flex-start;}
+  .session-row > div:last-child{width:100%;display:flex;justify-content:flex-start;flex-wrap:wrap;gap:0.5rem;}
+
+  .bottom-cta{padding:1.75rem 1.25rem;}
+  .bottom-cta-title{font-size:1.15rem;}
+  .bottom-cta .btn{width:100%;justify-content:center;}
+}
+{% endblock %}
+
+{% block content %}
+
+<!-- Guest banner -->
+<div class="explore-banner">
+  <div>
+    <h2>👀 You're exploring as a guest</h2>
+    <p>Browse the program schedule, modules, and showcase. Login to submit homework, mark attendance, and join discussions.</p>
+  </div>
+  <a href="{% url 'login' %}" class="btn btn-primary" style="white-space:nowrap;position:relative;z-index:1;">
+    Login / Join →
+  </a>
+</div>
+
+<!-- Stats -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-label">Program Duration</div>
+    <div class="stat-value red">8 Weeks</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Sessions</div>
+    <div class="stat-value">{{ total_sessions }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Modules</div>
+    <div class="stat-value gold">{{ modules|length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Content Created</div>
+    <div class="stat-value green">{{ total_posts }}</div>
+  </div>
+</div>
+
+<!-- Locked notice -->
+<div class="locked-banner">
+  🔒 <strong>Members only:</strong> Attendance marking, homework submission, forum Q&A,
+  and discussion comments require login.
+  <a href="{% url 'login' %}" style="color:var(--red);font-weight:600;margin-left:0.4rem;">Sign in →</a>
+</div>
+
+<!-- Modules -->
+<div class="section-title">Course Modules</div>
+<div class="module-grid">
+  {% for module in modules %}
+  <div class="module-card">
+    <div class="module-week">Week {{ module.week_number }}</div>
+    <div class="module-title">{{ module.title }}</div>
+    <div class="module-desc">{{ module.description|truncatechars:100 }}</div>
+    {% if module.video_url %}
+    <div style="margin-top:0.75rem;">
+      <a href="{{ module.video_url }}" target="_blank" class="btn btn-outline btn-sm">📹 Watch Video</a>
+    </div>
+    {% endif %}
+  </div>
+  {% empty %}
+  <div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">
+    Modules coming soon!
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Schedule -->
+{% if sessions %}
+<div class="section-title">Class Schedule</div>
+<div style="margin-bottom:2rem;">
+  {% for session in sessions %}
+  <div class="session-row">
+    <div>
+      <div style="font-weight:500;">{{ session.title }}</div>
+      <div style="font-size:0.78rem;color:var(--muted);">
+        Week {{ session.module.week_number }} · {{ session.get_day_type_display }}
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+      <span style="font-size:0.85rem;color:var(--muted);">📅 {{ session.date|date:"d M Y" }}</span>
+      {% if session.recording_link %}
+      <a href="{{ session.recording_link }}" target="_blank" class="btn btn-outline btn-sm">▶ Recording</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Showcase -->
+{% if posts %}
+<div class="section-title">🌟 Content Showcase — Created by Participants</div>
+<div class="showcase-grid">
+  {% for p in posts %}
+  <div class="post-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem;">
+      <span class="badge
+        {% if p.platform == 'youtube' %}badge-red
+        {% elif p.platform == 'instagram' %}badge-gold
+        {% else %}badge-blue{% endif %}">
+        {{ p.get_platform_display }}
+      </span>
+      <a href="{{ p.post_url }}" target="_blank" class="btn btn-outline btn-sm">View ↗</a>
+    </div>
+    <div style="font-weight:600;margin-bottom:0.25rem;font-size:0.9rem;">{{ p.topic }}</div>
+    <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.5rem;">by {{ p.learner.name }}</div>
+    <div style="display:flex;gap:1rem;font-size:0.82rem;color:var(--muted);">
+      <span>👁 {{ p.views }}</span>
+      <span>❤️ {{ p.likes }}</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Bottom CTA -->
+<div class="bottom-cta">
+  <div class="bottom-cta-title">Ready to join the program?</div>
+  <p>
+    Register at
+    <a href="https://bit.ly/jvitp" target="_blank" style="color:var(--gold);">https://bit.ly/jvitp</a>
+    or scan the QR code on the poster.<br>
+    Course fee: ₹1000 (paid after selection).
+  </p>
+  <a href="{% url 'login' %}" class="btn btn-primary" style="padding:0.75rem 2rem;font-size:1rem;">
+    Login to Your Account →
+  </a>
+</div>
+
+{% endblock %}

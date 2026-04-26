@@ -5,6 +5,7 @@ urlpatterns = [
     path('', views.dashboard, name='dashboard'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
+    path('explore/', views.explore, name='explore'),
     path('module/<int:pk>/', views.module_detail, name='module_detail'),
     path('my-posts/', views.my_posts, name='my_posts'),
 

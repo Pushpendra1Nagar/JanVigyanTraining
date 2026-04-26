@@ -94,42 +94,25 @@ def attendance(request):
     learner = get_learner(request.user)
     if not learner:
         return redirect('login')
-
-    sessions = ClassSession.objects.select_related('module').order_by('date')
-
-    # {session_id: Attendance object}
-    attendance_map = {
-        a.session_id: a
-        for a in learner.attendance_set.select_related('session').all()
-    }
+    sessions = ClassSession.objects.select_related('module').all()
+    attendance_map = {a.session_id: a for a in learner.attendance_set.all()}
 
     if request.method == 'POST':
         session_id = request.POST.get('session_id')
-        status     = request.POST.get('status')
-        reason     = request.POST.get('reason', '').strip()
-
-        if not session_id or not status:
-            messages.error(request, 'Invalid submission.')
-            return redirect('attendance')
-
+        status = request.POST.get('status')
+        reason = request.POST.get('reason', '').strip()
         session = get_object_or_404(ClassSession, pk=session_id)
-        obj, _  = Attendance.objects.get_or_create(learner=learner, session=session)
+        obj, _ = Attendance.objects.get_or_create(learner=learner, session=session)
         obj.status = status
         obj.reason = reason if status == 'absent' else ''
         obj.save()
         messages.success(request, 'Attendance saved!')
         return redirect('attendance')
 
-    # Count present for stat card
-    present_count = sum(
-        1 for a in attendance_map.values() if a.status == 'present'
-    )
-
     return render(request, 'tracker/attendance.html', {
-        'learner'        : learner,
-        'sessions'       : sessions,
-        'attendance_map' : attendance_map,
-        'present_count'  : present_count,   # ← NEW
+        'learner': learner,
+        'sessions': sessions,
+        'attendance_map': attendance_map,
     })
 
 # ─── ADMIN ATTENDANCE ─────────────────────────────────────────
@@ -185,47 +168,18 @@ def ask_question(request):
     learner = get_learner(request.user)
     if not learner:
         return redirect('login')
-
-    modules = Module.objects.all()
-
     if request.method == 'POST':
-        title     = request.POST.get('title', '').strip()
-        body      = request.POST.get('body', '').strip()
-        module_id = request.POST.get('module', '').strip() or None
-
-        # ── Validate ──────────────────────────────────────
-        errors = []
-        if not title:
-            errors.append('Please enter a question title.')
-        if not body:
-            errors.append('Please enter the question details.')
-
-        if errors:
-            for e in errors:
-                messages.error(request, e)
-            # Re-render form with errors, don't lose input
-            return render(request, 'tracker/ask_question.html', {
-                'modules'      : modules,
-                'learner'      : learner,
-                'form_title'   : title,
-                'form_body'    : body,
-                'form_module'  : module_id,
-            })
-
-        # ── Save ──────────────────────────────────────────
         q = Question.objects.create(
-            learner   = learner,
-            module_id = module_id,
-            title     = title,
-            body      = body,
+            learner=learner,
+            module_id=request.POST.get('module') or None,
+            title=request.POST.get('title'),
+            body=request.POST.get('body'),
         )
-        messages.success(request, '✅ Question posted successfully!')
+        messages.success(request, 'Question posted!')
         return redirect('question_detail', pk=q.pk)
+    modules = Module.objects.all()
+    return render(request, 'tracker/ask_question.html', {'modules': modules, 'learner': learner})
 
-    return render(request, 'tracker/ask_question.html', {
-        'modules' : modules,
-        'learner' : learner,
-    })
 @login_required
 def question_detail(request, pk):
     question = get_object_or_404(Question, pk=pk)
@@ -432,3 +386,20 @@ def manage_modules(request):
 def showcase(request):
     posts = SocialPost.objects.select_related('learner').order_by('-views')[:20]
     return render(request, 'tracker/showcase.html', {'posts': posts})
+
+# ─── PUBLIC EXPLORE (no login required) ───────────────────────
+def explore(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    modules = Module.objects.all()
+    sessions = ClassSession.objects.select_related('module').all()
+    posts = SocialPost.objects.select_related('learner').order_by('-views')[:12]
+    total_sessions = sessions.count()
+    total_posts = SocialPost.objects.count()
+    return render(request, 'tracker/explore.html', {
+        'modules': modules,
+        'sessions': sessions,
+        'posts': posts,
+        'total_sessions': total_sessions,
+        'total_posts': total_posts,
+    })
